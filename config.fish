@@ -1,35 +1,38 @@
 # My fish shell config, VI keybindings is the deal
 
+if type -q eza
+  alias ls 'eza --group-directories-first'
+  alias tree 'eza --tree -h'
+end
+
 abbr ll ls -l
 abbr la ls -a
-abbr cds cd ~/work/sim
-abbr cdg cd ~/work/sim/go
-abbr cda cd ~/work/ansible
 
 abbr vim nvim
 abbr uvn uv run nvim
 
 set -x EDITOR nvim
 set -x VISUAL nvim
-set -x GOROOT /usr/local/go
 
-fish_add_path -g /usr/local/go/bin
-fish_add_path -g /opt/homebrew/bin
-fish_add_path -g /opt/homebrew/opt/ruby/bin
 fish_add_path -g ~/bin
 fish_add_path -g ~/go/bin
 fish_add_path -g ~/.cargo/bin
 fish_add_path -g /usr/local/zig-linux-x86_64-0.13.0
+fish_add_path -g /usr/lib/emscripten
 
 if type -q kubecolor
-    abbr k kubecolor
+  abbr k kubecolor
 else if type -q kubectl
-    abbr k kubctl
+  abbr k kubctl
 end
 
-if type -q batcat
-    abbr cat batcat -p
-    set -x BAT_THEME zenburn
+if type -q bat
+  abbr cat bat -p
+  set -x BAT_THEME zenburn
+end
+
+if type -q zoxide
+  zoxide init fish | source
 end
 
 # FZF setup
@@ -72,23 +75,24 @@ bind --user -M normal \cr history-pager
 
 # FZF setup
 if type -q fzf
-    fzf --fish | source
+  fzf --fish | source
 
-    # vesper
-    set -Ux FZF_DEFAULT_OPTS "\
-    --color=fg:#fefefe,bg:#101010,hl:#ffc799
-    --color=fg+:#d0d0d0,bg+:#232323,hl+:#99ffe4
-    --color=info:#afaf87,prompt:#ff8080,pointer:#99ffe4
-    --color=marker:#87ff00,spinner:#ffcfa8,header:#65737e"
+  # vesper
+  set -Ux FZF_DEFAULT_OPTS "\
+  --color=fg:#fefefe,bg:#101010,hl:#ffc799
+  --color=fg+:#d0d0d0,bg+:#232323,hl+:#99ffe4
+  --color=info:#afaf87,prompt:#ff8080,pointer:#99ffe4
+  --color=marker:#87ff00,spinner:#ffcfa8,header:#65737e"
 end
 
+direnv hook fish | source
 
 # This prompt will look something like this:
 #
 # [I] owl:~/s/g/n/monkey.odin (main)
 # >
 function fish_prompt -d "Write out the prompt"
-    printf '%s%s%s:%s%s%s%s%s%s\n> ' \
+  printf '%s%s%s:%s%s%s%s%s%s\n> ' \
         (set_color bryellow) \
         (prompt_hostname) \
         (set_color normal) \
@@ -100,12 +104,46 @@ function fish_prompt -d "Write out the prompt"
         (set_color normal)
 end
 
-# Yubikey SSH agent
-function ssha_yk
-  set -x SSH_AUTH_SOCK $SSH_AUTH_SOCK_LOCAL
+## SSH agent bullshit
+function __ssh_agent_is_started -d "check if ssh agent is already started"
+  if begin; test -f $SSH_ENV; and test -z "$SSH_AGENT_PID"; end
+    source $SSH_ENV > /dev/null
+  end
+
+  if test -z "$SSH_AGENT_PID"
+    return 1
+  end
+
+  ps -ef | grep $SSH_AGENT_PID | grep -v grep | grep -q ssh-agent
+  #pgrep ssh-agent
+  return $status
 end
 
-# Secretive SSH agent
-function ssha_sec
-  set -x SSH_AUTH_SOCK ~/Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh
+function __ssh_agent_start -d "start a new ssh agent"
+  ssh-agent -c | sed 's/^echo/#echo/' > $SSH_ENV
+  chmod 600 $SSH_ENV
+  source $SSH_ENV > /dev/null
+  true  # suppress errors from setenv, i.e. set -gx
 end
+
+
+function fish_ssh_agent --description "Start ssh-agent if not started yet, or uses already started ssh-agent."
+  if test -z "$SSH_ENV"
+    set -xg SSH_ENV $HOME/.ssh/environment
+  end
+
+  if not __ssh_agent_is_started
+    __ssh_agent_start
+  end
+end
+
+
+# BEGIN opam configuration
+test -r '/home/jon/.opam/opam-init/init.fish' && source '/home/jon/.opam/opam-init/init.fish' > /dev/null 2> /dev/null; or true
+# END opam configuration
+# set --global --export HOMEBREW_PREFIX "/home/linuxbrew/.linuxbrew";
+# set --global --export HOMEBREW_CELLAR "/home/linuxbrew/.linuxbrew/Cellar";
+# set --global --export HOMEBREW_REPOSITORY "/home/linuxbrew/.linuxbrew/Homebrew";
+# fish_add_path --global --move --path "/home/linuxbrew/.linuxbrew/bin" "/home/linuxbrew/.linuxbrew/sbin";
+# if test -n "$MANPATH[1]"; set --global --export MANPATH '' $MANPATH; end;
+# if not contains "/home/linuxbrew/.linuxbrew/share/info" $INFOPATH; set --global --export INFOPATH "/home/linuxbrew/.linuxbrew/share/info" $INFOPATH; end;

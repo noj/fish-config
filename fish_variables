@@ -1,9 +1,13 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
 SETUVAR --export BAT_THEME:zenburn
-SETUVAR --export FZF_DEFAULT_OPTS:\x20\x20\x20\x20\x2d\x2dcolor\x3dfg\x3a\x23fefefe\x2cbg\x3a\x23101010\x2chl\x3a\x23ffc799\x0a\x20\x20\x20\x20\x2d\x2dcolor\x3dfg\x2b\x3a\x23d0d0d0\x2cbg\x2b\x3a\x23232323\x2chl\x2b\x3a\x2399ffe4\x0a\x20\x20\x20\x20\x2d\x2dcolor\x3dinfo\x3a\x23afaf87\x2cprompt\x3a\x23ff8080\x2cpointer\x3a\x2399ffe4\x0a\x20\x20\x20\x20\x2d\x2dcolor\x3dmarker\x3a\x2387ff00\x2cspinner\x3a\x23ffcfa8\x2cheader\x3a\x2365737e
-SETUVAR --export SSH_AUTH_SOCK:/run/user/1000/keyring/ssh
-SETUVAR __fish_initialized:3400
+SETUVAR CC:clang\x2d19
+SETUVAR CCACHE_DIR:/home/jon/\x2ecache/ccache
+SETUVAR CXX:/usr/lib/llvm19/bin/clang\x2b\x2b
+SETUVAR EMROOT:/usr/lib/emscripten/
+SETUVAR --export FZF_DEFAULT_OPTS:\x20\x20\x2d\x2dcolor\x3dfg\x3a\x23fefefe\x2cbg\x3a\x23101010\x2chl\x3a\x23ffc799\x0a\x20\x20\x2d\x2dcolor\x3dfg\x2b\x3a\x23d0d0d0\x2cbg\x2b\x3a\x23232323\x2chl\x2b\x3a\x2399ffe4\x0a\x20\x20\x2d\x2dcolor\x3dinfo\x3a\x23afaf87\x2cprompt\x3a\x23ff8080\x2cpointer\x3a\x2399ffe4\x0a\x20\x20\x2d\x2dcolor\x3dmarker\x3a\x2387ff00\x2cspinner\x3a\x23ffcfa8\x2cheader\x3a\x2365737e
+SETUVAR --export SSH_AUTH_SOCK:/run/user/1000/gcr/ssh
+SETUVAR __fish_initialized:3800
 SETUVAR fish_color_autosuggestion:555\x1ebrblack
 SETUVAR fish_color_cancel:\x2dr
 SETUVAR fish_color_command:blue
@@ -33,4 +37,4 @@ SETUVAR fish_pager_color_description:B3A06D\x1eyellow\x1e\x2di
 SETUVAR fish_pager_color_prefix:normal\x1e\x2d\x2dbold\x1e\x2d\x2dunderline
 SETUVAR fish_pager_color_progress:brwhite\x1e\x2d\x2dbackground\x3dcyan
 SETUVAR fish_pager_color_selected_background:\x2dr
-SETUVAR fish_user_paths:/home/jon/bin\x1e/usr/local/go/bin\x1e/home/jon/src/github\x2ecom/junegunn/fzf/bin
+SETUVAR fish_user_paths:/home/jon/\x2elocal/bin\x1e/home/jon/bin\x1e/usr/local/go/bin\x1e/home/jon/src/github\x2ecom/junegunn/fzf/bin
