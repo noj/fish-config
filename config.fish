@@ -5,6 +5,9 @@ if type -q eza
   alias tree 'eza --tree -h'
 end
 
+alias gs "git branch | fzf --preview 'git log -p main..{-1} --color=always {-1}' | cut -c 3- | xargs git switch"
+alias gbd "git branch | fzf --preview 'git log -p main..{-1} --color=always {-1}' | cut -c 3- | xargs git branch -d"
+
 abbr ll ls -l
 abbr la ls -a
 
@@ -28,7 +31,7 @@ end
 
 if type -q bat
   abbr cat bat -p
-  set -x BAT_THEME zenburn
+  set -x BAT_THEME gruvbox-dark
 end
 
 if type -q zoxide

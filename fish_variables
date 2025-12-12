@@ -1,6 +1,6 @@
 # This file contains fish universal variable definitions.
 # VERSION: 3.0
-SETUVAR --export BAT_THEME:zenburn
+SETUVAR --export BAT_THEME:gruvbox\x2ddark
 SETUVAR CC:clang\x2d19
 SETUVAR CCACHE_DIR:/home/jon/\x2ecache/ccache
 SETUVAR CXX:/usr/lib/llvm19/bin/clang\x2b\x2b
