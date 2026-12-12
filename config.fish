@@ -18,7 +18,10 @@ set -x EDITOR nvim
 set -x VISUAL nvim
 
 fish_add_path -g ~/bin
+fish_add_path -g ~/.local/bin
 fish_add_path -g ~/go/bin
+fish_add_path -g /usr/local/go/bin
+fish_add_path -g ~/src/github.com/junegunn/fzf/bin
 fish_add_path -g ~/.cargo/bin
 fish_add_path -g /usr/local/zig-linux-x86_64-0.13.0
 fish_add_path -g /usr/lib/emscripten
@@ -26,7 +29,7 @@ fish_add_path -g /usr/lib/emscripten
 if type -q kubecolor
   abbr k kubecolor
 else if type -q kubectl
-  abbr k kubctl
+  abbr k kubectl
 end
 
 if type -q bat
@@ -41,6 +44,13 @@ end
 # FZF setup
 if type -q fzf
   fzf --fish | source
+
+  # vesper
+  set -gx FZF_DEFAULT_OPTS "\
+  --color=fg:#fefefe,bg:#101010,hl:#ffc799
+  --color=fg+:#d0d0d0,bg+:#232323,hl+:#99ffe4
+  --color=info:#afaf87,prompt:#ff8080,pointer:#99ffe4
+  --color=marker:#87ff00,spinner:#ffcfa8,header:#65737e"
 
   # Open git grep result in nvim
   function ggv
@@ -75,18 +85,6 @@ bind --user -M normal \cn down-or-search
 
 bind --user -M insert \cr history-pager
 bind --user -M normal \cr history-pager
-
-# FZF setup
-if type -q fzf
-  fzf --fish | source
-
-  # vesper
-  set -Ux FZF_DEFAULT_OPTS "\
-  --color=fg:#fefefe,bg:#101010,hl:#ffc799
-  --color=fg+:#d0d0d0,bg+:#232323,hl+:#99ffe4
-  --color=info:#afaf87,prompt:#ff8080,pointer:#99ffe4
-  --color=marker:#87ff00,spinner:#ffcfa8,header:#65737e"
-end
 
 direnv hook fish | source
 
@@ -142,7 +140,7 @@ end
 
 
 # BEGIN opam configuration
-test -r '/home/jon/.opam/opam-init/init.fish' && source '/home/jon/.opam/opam-init/init.fish' > /dev/null 2> /dev/null; or true
+test -r "$HOME/.opam/opam-init/init.fish" && source "$HOME/.opam/opam-init/init.fish" > /dev/null 2> /dev/null; or true
 # END opam configuration
 # set --global --export HOMEBREW_PREFIX "/home/linuxbrew/.linuxbrew";
 # set --global --export HOMEBREW_CELLAR "/home/linuxbrew/.linuxbrew/Cellar";
