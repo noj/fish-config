@@ -23,8 +23,20 @@ fish_add_path -g ~/go/bin
 fish_add_path -g /usr/local/go/bin
 fish_add_path -g ~/src/github.com/junegunn/fzf/bin
 fish_add_path -g ~/.cargo/bin
-fish_add_path -g /usr/local/zig-linux-x86_64-0.13.0
-fish_add_path -g /usr/lib/emscripten
+
+# Linux-only settings
+if test (uname) = Linux
+  fish_add_path -g /usr/local/zig-linux-x86_64-0.13.0
+  fish_add_path -g /usr/lib/emscripten
+
+  set -g CC clang-19
+  set -g CXX /usr/lib/llvm19/bin/clang++
+  set -g CCACHE_DIR ~/.cache/ccache
+  set -g EMROOT /usr/lib/emscripten/
+
+  # Use the GNOME keyring agent unless something already set a socket
+  set -q SSH_AUTH_SOCK; or set -gx SSH_AUTH_SOCK /run/user/(id -u)/gcr/ssh
+end
 
 if type -q kubecolor
   abbr k kubecolor
@@ -86,7 +98,9 @@ bind --user -M normal \cn down-or-search
 bind --user -M insert \cr history-pager
 bind --user -M normal \cr history-pager
 
-direnv hook fish | source
+if type -q direnv
+  direnv hook fish | source
+end
 
 # This prompt will look something like this:
 #
