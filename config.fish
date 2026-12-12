@@ -17,12 +17,9 @@ abbr uvn uv run nvim
 set -x EDITOR nvim
 set -x VISUAL nvim
 
-fish_add_path -g ~/bin
-fish_add_path -g ~/.local/bin
-fish_add_path -g ~/go/bin
-fish_add_path -g /usr/local/go/bin
-fish_add_path -g ~/src/github.com/junegunn/fzf/bin
-fish_add_path -g ~/.cargo/bin
+if set -q SSH_AUTH_SOCK_LOCAL
+  set -gx SSH_AUTH_SOCK $SSH_AUTH_SOCK_LOCAL
+end
 
 # Linux-only settings
 if test (uname) = Linux
@@ -38,6 +35,29 @@ if test (uname) = Linux
   set -q SSH_AUTH_SOCK; or set -gx SSH_AUTH_SOCK /run/user/(id -u)/gcr/ssh
 end
 
+if test (uname) = Darwin
+  # fish_add_path prepends, so the last call here ends up first in PATH
+  fish_add_path -g /Library/Frameworks/Python.framework/Versions/3.13/bin
+  fish_add_path -g --move /opt/homebrew/bin
+  set -gx PNPM_HOME ~/Library/pnpm
+  fish_add_path -g $PNPM_HOME/bin
+  fish_add_path -g /opt/homebrew/opt/rustup/bin
+  fish_add_path --path --append ~/.docker/bin
+
+  set -gx EM_LLVM_ROOT /opt/homebrew/opt/emscripten/libexec/llvm/bin
+  set -gx EM_BINARYEN_ROOT /opt/homebrew/opt/emscripten/libexec/binaryen
+  set -gx ENDRA_PCH 0
+  set -gx BAT_THEME ansi
+end
+
+# User paths go ahead of the OS-specific ones above
+fish_add_path -g ~/bin
+fish_add_path -g ~/.local/bin
+fish_add_path -g ~/go/bin
+fish_add_path -g /usr/local/go/bin
+fish_add_path -g ~/src/github.com/junegunn/fzf/bin
+fish_add_path -g ~/.cargo/bin
+
 if type -q kubecolor
   abbr k kubecolor
 else if type -q kubectl
@@ -46,7 +66,7 @@ end
 
 if type -q bat
   abbr cat bat -p
-  set -x BAT_THEME gruvbox-dark
+  set -q BAT_THEME; or set -gx BAT_THEME gruvbox-dark
 end
 
 if type -q zoxide
@@ -98,8 +118,29 @@ bind --user -M normal \cn down-or-search
 bind --user -M insert \cr history-pager
 bind --user -M normal \cr history-pager
 
+bind --user -M insert \cf forward-word
+bind --user -M normal \cf forward-word
+
+bind --user -M insert \cb backward-word
+bind --user -M normal \cb backward-word
+
+# Drop stale direnv state inherited from a parent shell
+set -e DIRENV_DIFF DIRENV_DIR DIRENV_FILE DIRENV_WATCHES
+
 if type -q direnv
   direnv hook fish | source
+end
+
+function __update_environment_from_tmux --on-event fish_prompt
+  set -q TMUX; or return
+  for line in (tmux show-environment 2>/dev/null)
+    if string match -q -- '-*' $line
+      set -e (string sub -s 2 -- $line)
+    else
+      set -l kv (string split -m 1 = -- $line)
+      set -gx $kv[1] $kv[2]
+    end
+  end
 end
 
 # This prompt will look something like this:
