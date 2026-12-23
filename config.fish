@@ -131,18 +131,6 @@ if type -q direnv
   direnv hook fish | source
 end
 
-function __update_environment_from_tmux --on-event fish_prompt
-  set -q TMUX; or return
-  for line in (tmux show-environment 2>/dev/null)
-    if string match -q -- '-*' $line
-      set -e (string sub -s 2 -- $line)
-    else
-      set -l kv (string split -m 1 = -- $line)
-      set -gx $kv[1] $kv[2]
-    end
-  end
-end
-
 # This prompt will look something like this:
 #
 # [I] owl:~/s/g/n/monkey.odin (main)
